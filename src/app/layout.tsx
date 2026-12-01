@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ToolBoxPro | All-in-One Utility Suite",
+  title: "PrinkxKit | Precision Tools & Browser Workstation",
   description:
-    "Fast, private, browser-based tools for images, PDFs, QR codes, and text workflows.",
+    "Fast, private, browser-based tools for PDFs, images, QR codes, and daily text workflows with automatic light and dark theme.",
 };
 
 export default function RootLayout({
@@ -22,10 +21,7 @@ export default function RootLayout({
       <body
         className={`${inter.className} flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100`}
       >
-        <Navbar />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-          {children}
-        </main>
+        <div className="flex-1">{children}</div>
         <Footer />
       </body>
     </html>
