@@ -19,7 +19,6 @@ export default function PrinkxKitLogo({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          {/* Outer frame with toolkit notch */}
           <rect
             x="4"
             y="6"
@@ -29,7 +28,6 @@ export default function PrinkxKitLogo({
             stroke="currentColor"
             strokeWidth="2.4"
           />
-          {/* Minimalist P / Kit geometric mark */}
           <path
             d="M12 24V12H17.5C20.2614 12 22.5 13.7909 22.5 16C22.5 18.2091 20.2614 20 17.5 20H12"
             stroke="currentColor"
@@ -37,7 +35,6 @@ export default function PrinkxKitLogo({
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Accent dot representing quick utility node */}
           <circle cx="25.5" cy="24" r="2.2" className="fill-blue-500" />
         </svg>
       </div>
