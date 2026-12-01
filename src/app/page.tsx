@@ -4,6 +4,16 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import PrinkxKitLogo from "@/components/PrinkxKitLogo";
+import AuthPromptModal from "@/components/AuthPromptModal";
+import {
+  getStoredUser,
+  getUsageCount,
+  incrementUsageCount,
+  setStoredUser,
+  shouldShowSoftPrompt,
+  snoozeSoftPrompt,
+  type PrinkxUser,
+} from "@/lib/usageSession";
 
 type CategoryKey = "All" | "PDF & Docs" | "Image Studio" | "Text & QR";
 
@@ -90,6 +100,10 @@ const CATEGORIES: CategoryKey[] = [
 ];
 
 export default function HomePage() {
+  const [user, setUser] = useState<PrinkxUser | null>(null);
+  const [usageCount, setUsageCount] = useState<number>(0);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+
   const pathname = usePathname();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -104,6 +118,8 @@ export default function HomePage() {
   const [recentHref, setRecentHref] = useState<string | null>(null);
 
   useEffect(() => {
+    setUser(getStoredUser());
+    setUsageCount(getUsageCount());
     try {
       const savedRecent = window.localStorage.getItem("prinkxkit_recent_href");
       if (savedRecent && TOOLS.some((t) => t.href === savedRecent)) {
@@ -147,6 +163,12 @@ export default function HomePage() {
       window.localStorage.setItem("prinkxkit_recent_href", href);
     } catch {
       // Ignore storage errors
+    }
+
+    const nextCount = incrementUsageCount();
+    setUsageCount(nextCount);
+    if (shouldShowSoftPrompt(nextCount)) {
+      setAuthModalOpen(true);
     }
   }
 
@@ -246,8 +268,30 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* Quick Primary Action */}
+        {/* Quick Primary Action + Auth */}
         <div className="flex items-center gap-2">
+          {user ? (
+            <button
+              type="button"
+              onClick={() => {
+                setStoredUser(null);
+                setUser(null);
+              }}
+              title="Sign out"
+              className="rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 px-3 py-1.5 text-xs font-medium transition"
+            >
+              {user.name} · Out
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 px-3 py-1.5 text-xs font-medium transition"
+            >
+              Sign In
+            </button>
+          )}
+
           <Link
             href="/pdf-tools"
             onClick={() => recordToolOpen("/pdf-tools")}
@@ -629,6 +673,20 @@ export default function HomePage() {
           </section>
         </main>
       </div>
+
+      <AuthPromptModal
+        open={authModalOpen}
+        usageCount={usageCount}
+        onCloseGuest={() => {
+          snoozeSoftPrompt(usageCount, 4);
+          setAuthModalOpen(false);
+        }}
+        onSignIn={(signedInUser) => {
+          setStoredUser(signedInUser);
+          setUser(signedInUser);
+          setAuthModalOpen(false);
+        }}
+      />
     </div>
   );
 }
